@@ -1,0 +1,6 @@
+export const SESSION_STATES = Object.freeze({
+  IDLE: 'IDLE',
+  LISTENING: 'LISTENING',
+  PROCESSING: 'PROCESSING',
+  SPEAKING: 'SPEAKING',
+});
