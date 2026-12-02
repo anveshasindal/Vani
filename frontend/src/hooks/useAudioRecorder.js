@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AUDIO_MIME_TYPE, CHUNK_INTERVAL_MS } from '../config/constants';
 import { blobToArrayBuffer } from '../utils/audioEncoding';
+import { createVadMonitor } from '../utils/vadMonitor';
 
 function resolveSupportedMimeType() {
   if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
@@ -16,23 +17,33 @@ function resolveSupportedMimeType() {
 }
 
 /**
- * Captures microphone audio via MediaRecorder in 250ms binary chunks.
+ * Captures microphone audio via MediaRecorder in 250ms binary chunks
+ * with client-side VAD silence timeout detection.
  */
 export function useAudioRecorder() {
   const recorderRef = useRef(null);
   const streamRef = useRef(null);
+  const vadMonitorRef = useRef(null);
   const pendingConversionsRef = useRef(new Set());
   const onStopCompleteRef = useRef(null);
 
+  const stopVad = useCallback(() => {
+    if (vadMonitorRef.current) {
+      vadMonitorRef.current.stop();
+      vadMonitorRef.current = null;
+    }
+  }, []);
+
   const releaseStream = useCallback(() => {
+    stopVad();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
-  }, []);
+  }, [stopVad]);
 
   const startRecording = useCallback(
-    async ({ onChunk, onStopComplete, onError } = {}) => {
+    async ({ onChunk, onSilenceTimeout, onStopComplete, onError } = {}) => {
       if (recorderRef.current && recorderRef.current.state !== 'inactive') {
         return true;
       }
@@ -70,6 +81,7 @@ export function useAudioRecorder() {
         };
 
         recorder.onstop = async () => {
+          stopVad();
           await Promise.allSettled([...pendingConversionsRef.current]);
           recorderRef.current = null;
           releaseStream();
@@ -79,10 +91,19 @@ export function useAudioRecorder() {
         };
 
         recorder.onerror = (event) => {
+          stopVad();
           onError?.(event.error || new Error('MediaRecorder error'));
         };
 
         recorder.start(CHUNK_INTERVAL_MS);
+
+        if (typeof onSilenceTimeout === 'function') {
+          vadMonitorRef.current = createVadMonitor({
+            stream,
+            onSilenceTimeout,
+          });
+        }
+
         return true;
       } catch (err) {
         releaseStream();
@@ -91,10 +112,11 @@ export function useAudioRecorder() {
         return false;
       }
     },
-    [releaseStream]
+    [releaseStream, stopVad]
   );
 
   const stopRecording = useCallback((onStopComplete) => {
+    stopVad();
     if (onStopComplete) {
       onStopCompleteRef.current = onStopComplete;
     }
@@ -107,17 +129,18 @@ export function useAudioRecorder() {
     const stopCb = onStopCompleteRef.current;
     onStopCompleteRef.current = null;
     stopCb?.();
-  }, [releaseStream]);
+  }, [releaseStream, stopVad]);
 
   useEffect(() => {
     return () => {
       onStopCompleteRef.current = null;
+      stopVad();
       if (recorderRef.current && recorderRef.current.state !== 'inactive') {
         recorderRef.current.stop();
       }
       releaseStream();
     };
-  }, [releaseStream]);
+  }, [releaseStream, stopVad]);
 
   return {
     startRecording,

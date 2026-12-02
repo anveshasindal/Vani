@@ -90,6 +90,9 @@ export default function App() {
       ensureConnected();
       startRecording({
         onChunk: emitAudioChunk,
+        onSilenceTimeout: () => {
+          dispatch({ type: VANI_ACTIONS.SILENCE_TIMEOUT });
+        },
         onError: () => {
           triggerErrorToast();
           dispatch({ type: VANI_ACTIONS.SOCKET_DISCONNECT });

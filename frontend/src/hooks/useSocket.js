@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { DEFAULT_LANGUAGE_CODE, SOCKET_URL } from '../config/constants';
+import {
+  DEFAULT_LANGUAGE_CODE,
+  RECONNECT_DELAY_MAX_MS,
+  RECONNECT_DELAY_MS,
+  SOCKET_URL,
+} from '../config/constants';
 
 /**
- * Manages a websocket-only Socket.io connection per VANI_PRD.md Section 4.
+ * Manages a websocket-only Socket.io connection with infinite exponential
+ * backoff reconnection and browser online/offline handling per VANI_PRD.md.
  */
 export function useSocket({
   languageCode = DEFAULT_LANGUAGE_CODE,
@@ -37,12 +43,29 @@ export function useSocket({
   useEffect(() => {
     const socket = io(SOCKET_URL, {
       transports: ['websocket'],
-      autoConnect: true,
+      autoConnect: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: RECONNECT_DELAY_MS,
+      reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
+      randomizationFactor: 0.5,
     });
     socketRef.current = socket;
 
+    const handleOnline = () => {
+      if (!socket.connected) {
+        socket.connect();
+      }
+    };
+
+    const handleOffline = () => {
+      setIsConnected(false);
+      callbacksRef.current.onDisconnect?.();
+    };
+
     socket.on('connect', () => {
-      setIsConnected(true);
+      const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+      setIsConnected(online);
       socket.emit('session_init', { languageCode });
     });
 
@@ -75,7 +98,16 @@ export function useSocket({
       callbacksRef.current.onError?.(payload);
     });
 
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+    }
+
     return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
+      }
       socket.removeAllListeners();
       socket.disconnect();
       socketRef.current = null;
@@ -83,6 +115,9 @@ export function useSocket({
   }, [languageCode]);
 
   const ensureConnected = useCallback(() => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
     if (socketRef.current && !socketRef.current.connected) {
       socketRef.current.connect();
     }
