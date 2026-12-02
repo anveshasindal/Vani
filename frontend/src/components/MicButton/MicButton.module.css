@@ -1,0 +1,56 @@
+.micButton {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  border-radius: 9999px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 140ms ease,
+    background-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.micButton:active {
+  transform: scale(0.94);
+}
+
+.micButton:focus-visible {
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.35);
+}
+
+.STATE_IDLE {
+  background-color: var(--color-ink-dark);
+  color: var(--color-ink-light);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+}
+
+.STATE_LISTENING {
+  background-color: var(--color-ink-light);
+  color: var(--color-listening-accent);
+  box-shadow: 0 12px 32px rgba(0, 120, 60, 0.28);
+}
+
+.STATE_PROCESSING {
+  background-color: var(--color-ink-dark);
+  color: var(--color-processing);
+  box-shadow: 0 12px 28px rgba(140, 108, 0, 0.25);
+}
+
+.STATE_SPEAKING {
+  background-color: var(--color-ink-light);
+  color: var(--color-speaking);
+  box-shadow: 0 12px 32px rgba(11, 56, 145, 0.32);
+}
+
+.micIcon {
+  width: 48px;
+  height: 48px;
+  display: block;
+}

@@ -1,0 +1,10 @@
+:root {
+  --color-idle: #f5f5f5;
+  --color-listening: #00e676;
+  --color-processing: #ffd600;
+  --color-speaking: #2979ff;
+
+  --color-ink-dark: #1e293b;
+  --color-ink-light: #ffffff;
+  --color-listening-accent: #00a854;
+}

@@ -1,0 +1,168 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Idle: subtle resting ring */
+.idleRing {
+  width: 148px;
+  height: 148px;
+  border-radius: 9999px;
+  border: 2px solid rgba(30, 41, 59, 0.14);
+}
+
+/* Listening: bright green expanding glow ripples */
+.listeningRingPrimary,
+.listeningRingSecondary {
+  position: absolute;
+  width: 136px;
+  height: 136px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  animation: listenRipple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.listeningRingSecondary {
+  animation-delay: 0.9s;
+}
+
+@keyframes listenRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+/* Processing: pulsing yellow halo + orbiting indicator dots */
+.processingPulse {
+  position: absolute;
+  width: 172px;
+  height: 172px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 214, 0, 0) 70%);
+  animation: processPulse 1.2s ease-in-out infinite;
+}
+
+.processingOrbit {
+  position: absolute;
+  width: 164px;
+  height: 164px;
+  border-radius: 9999px;
+  border: 3px dashed rgba(30, 41, 59, 0.35);
+  animation: processSpin 4s linear infinite;
+}
+
+@keyframes processPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes processSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Speaking: blue animated CSS/SVG waveform */
+.waveformWrap {
+  position: absolute;
+  top: -36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 64px;
+}
+
+.waveBar {
+  width: 8px;
+  height: 52px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  transform-origin: center;
+  animation: waveBounce 0.95s ease-in-out infinite;
+}
+
+.waveBar:nth-child(1) {
+  animation-delay: 0s;
+}
+.waveBar:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.waveBar:nth-child(3) {
+  animation-delay: 0.28s;
+}
+.waveBar:nth-child(4) {
+  animation-delay: 0.42s;
+}
+.waveBar:nth-child(5) {
+  animation-delay: 0.28s;
+}
+.waveBar:nth-child(6) {
+  animation-delay: 0.14s;
+}
+.waveBar:nth-child(7) {
+  animation-delay: 0s;
+}
+
+.speakingAura {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 9999px;
+  border: 3px solid rgba(255, 255, 255, 0.38);
+  animation: speakingHalo 1.5s ease-in-out infinite;
+}
+
+@keyframes waveBounce {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes speakingHalo {
+  0%,
+  100% {
+    transform: scale(0.98);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listeningRingPrimary,
+  .listeningRingSecondary,
+  .processingPulse,
+  .processingOrbit,
+  .waveBar,
+  .speakingAura {
+    animation: none;
+  }
+}
