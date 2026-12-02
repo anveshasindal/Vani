@@ -9,6 +9,7 @@ export function useSocket({
   languageCode = DEFAULT_LANGUAGE_CODE,
   onStateUpdate,
   onTtsChunk,
+  onTtsText,
   onTtsEnd,
   onError,
   onDisconnect,
@@ -19,6 +20,7 @@ export function useSocket({
   const callbacksRef = useRef({
     onStateUpdate,
     onTtsChunk,
+    onTtsText,
     onTtsEnd,
     onError,
     onDisconnect,
@@ -26,6 +28,7 @@ export function useSocket({
   callbacksRef.current = {
     onStateUpdate,
     onTtsChunk,
+    onTtsText,
     onTtsEnd,
     onError,
     onDisconnect,
@@ -58,6 +61,10 @@ export function useSocket({
 
     socket.on('tts_audio_chunk', (chunk) => {
       callbacksRef.current.onTtsChunk?.(chunk);
+    });
+
+    socket.on('tts_text', (payload) => {
+      callbacksRef.current.onTtsText?.(payload);
     });
 
     socket.on('tts_end', (payload) => {

@@ -42,7 +42,7 @@ export default function App() {
   }, []);
 
   const { startRecording, stopRecording } = useAudioRecorder();
-  const { appendChunk, playBufferedAudio, stop: stopPlayback } = useAudioPlayer();
+  const { appendChunk, setSpeechPayload, playBufferedAudio, stop: stopPlayback } = useAudioPlayer();
 
   const { isConnected, ensureConnected, emitAudioChunk, emitAudioEnd } = useSocket({
     onStateUpdate: useCallback((payload) => {
@@ -51,6 +51,7 @@ export default function App() {
       }
     }, []),
     onTtsChunk: appendChunk,
+    onTtsText: setSpeechPayload,
     onTtsEnd: useCallback(() => {
       playBufferedAudio(() => {
         dispatch({ type: VANI_ACTIONS.SERVER_TTS_END });
