@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { env } from './config/env.js';
+import { isAllowedCorsOrigin } from './config/env.js';
 
 /**
  * Creates the Express app (health check endpoint only; no REST business logic per PRD).
@@ -10,7 +10,9 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.CORS_ORIGINS,
+      origin(origin, callback) {
+        callback(null, isAllowedCorsOrigin(origin));
+      },
       credentials: false,
     })
   );

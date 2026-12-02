@@ -1,5 +1,5 @@
 import { Server } from 'socket.io';
-import { env } from '../config/env.js';
+import { isAllowedCorsOrigin } from '../config/env.js';
 import { createAudioBufferAssembler } from '../utils/audioBufferAssembler.js';
 import { logger } from '../utils/logger.js';
 import { registerAudioSessionHandlers } from './audioSessionHandler.js';
@@ -14,7 +14,9 @@ export function registerSockets(httpServer, handlerOptions = {}) {
   const io = new Server(httpServer, {
     transports: ['websocket'],
     cors: {
-      origin: env.CORS_ORIGINS,
+      origin(origin, callback) {
+        callback(null, isAllowedCorsOrigin(origin));
+      },
       methods: ['GET', 'POST'],
     },
   });

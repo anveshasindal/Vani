@@ -8,7 +8,42 @@ export const BACKEND_ENV_PATH = path.resolve(__dirname, '../../.env');
 
 dotenv.config({ path: BACKEND_ENV_PATH });
 
-const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:4173';
+const DEFAULT_LOCAL_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
+const VERCEL_ORIGIN_PATTERN = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i;
+
+function normalizeOrigin(origin) {
+  return typeof origin === 'string' ? origin.trim().replace(/\/+$/, '') : '';
+}
+
+const rawOrigins = [
+  ...DEFAULT_LOCAL_ORIGINS,
+  ...(process.env.CORS_ORIGIN || '').split(','),
+  ...(process.env.CORS_ORIGINS || '').split(','),
+  ...(process.env.FRONTEND_URL || '').split(','),
+];
+
+const configuredOrigins = Array.from(new Set(rawOrigins.map(normalizeOrigin).filter(Boolean)));
+
+/**
+ * Checks whether an incoming Origin header is permitted by backend CORS
+ * (local dev origins, configured CORS_ORIGIN/FRONTEND_URL, or HTTPS Vercel URLs).
+ * @param {string | undefined} origin
+ * @param {string[]} [allowedOrigins]
+ * @returns {boolean}
+ */
+export function isAllowedCorsOrigin(origin, allowedOrigins = configuredOrigins) {
+  if (!origin) {
+    return true;
+  }
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) {
+    return false;
+  }
+  if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+    return true;
+  }
+  return VERCEL_ORIGIN_PATTERN.test(normalized);
+}
 
 function parsePositiveNumber(value, fallback) {
   const num = Number(value);
@@ -44,10 +79,7 @@ export function isPlaceholderOrEmpty(value) {
 
 export const env = Object.freeze({
   PORT: Number(process.env.PORT) || 5000,
-  CORS_ORIGINS: rawOrigins
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  CORS_ORIGINS: configuredOrigins,
   BHASHINI_API_KEY: (process.env.BHASHINI_API_KEY || '').trim(),
   BHASHINI_USER_ID: (process.env.BHASHINI_USER_ID || '').trim(),
   BHASHINI_ENDPOINT: (
