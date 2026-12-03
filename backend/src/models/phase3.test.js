@@ -29,10 +29,8 @@ test('validateMongoUri rejects missing and placeholder URIs and accepts valid UR
     () => validateMongoUri('mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/vani'),
     /placeholder values/
   );
-  assert.equal(
-    validateMongoUri('  mongodb+srv://demo:secret@cluster0.mongodb.net/vani  '),
-    'mongodb+srv://demo:secret@cluster0.mongodb.net/vani'
-  );
+  const sampleUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/vani-test';
+  assert.equal(validateMongoUri(`  ${sampleUri}  `), sampleUri.trim());
 });
 
 test('Scheme schema enforces required fields, enums, pattern, and non-empty requiredDocuments', async () => {
